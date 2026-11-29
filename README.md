@@ -41,6 +41,8 @@ Through VR, visitors can walk through historically significant locations on Robb
         ├── J1/
         ├── Mixamo_tests/
             ├── Face animation tests/
+        ├── MoCap/
+            ├── C1/
         ├── Rokoko Tests/
             ├── C1/
             ├── C2/
@@ -67,7 +69,11 @@ Through VR, visitors can walk through historically significant locations on Robb
         ├── C5/
         ├── C6/
             ├── Master/
+            ├── SFX/
             ├── Voices/
+        ├── Talk_Room_Sources/
+            ├── Cuts/
+            ├── peaks/
     ├── Black_Visitors/
         ├── Checkpoint_4_PREFABS/
             ├── Textures/
@@ -162,6 +168,7 @@ Through VR, visitors can walk through historically significant locations on Robb
         ├── Cargo Space/
         ├── Cargo Space exterior/
             ├── Animations/
+            ├── Temp_Seagull/
         ├── Cell/
         ├── NAACo/
             ├── Warehouse_Pack_HD/
@@ -261,6 +268,7 @@ Through VR, visitors can walk through historically significant locations on Robb
     ├── Scripts/
         ├── Animations/
         ├── Audio and Video/
+        ├── Audio_X_Ray/
         ├── Character Behaviour/
         ├── DialogueData/
         ├── GazeInteraction/
@@ -387,6 +395,8 @@ Through VR, visitors can walk through historically significant locations on Robb
         ├── com.unity.testtools.codecoverage/
 ├── README.md/
 ├── RIM-Jetty1SusanKrugger-VR.slnx/
+├── TempAssembly.dll/
+├── XRSettingsBackup/
 ```
 <!-- AUTO-STRUCTURE-END -->
 
@@ -650,6 +660,8 @@ Through VR, visitors can walk through historically significant locations on Robb
 | `VideoProjectorController.cs` | `Assets/Scripts/Audio and Video/VideoProjectorController.cs` |
 | `VideoTrigger.cs` | `Assets/Scripts/Audio and Video/VideoTrigger.cs` |
 | `WalkieTalkieAudioSource.cs` | `Assets/Scripts/Audio and Video/WalkieTalkieAudioSource.cs` |
+| `AcousticAudioTrigger.cs` | `Assets/Scripts/Audio_X_Ray/AcousticAudioTrigger.cs` |
+| `AcousticWaveController.cs` | `Assets/Scripts/Audio_X_Ray/AcousticWaveController.cs` |
 | `EyeBehaviourStateMachine.cs` | `Assets/Scripts/Character Behaviour/EyeBehaviourStateMachine.cs` |
 | `SpeechLookAtController.cs` | `Assets/Scripts/Character Behaviour/SpeechLookAtController.cs` |
 | `DialogueData.cs` | `Assets/Scripts/DialogueData/DialogueData.cs` |
