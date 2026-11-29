@@ -31,6 +31,10 @@ public class SequenceSignalRouter : MonoBehaviour
             return;
         }
 
+        // An Activation Track owns these modules. Ignore a leftover entry signal
+        // without replacing the brain's current interaction or pausing its director.
+        if (!module.UsesSequenceControl) return;
+
         brain.SetActiveInteraction(module);
         brain.EnterInteraction();
     }

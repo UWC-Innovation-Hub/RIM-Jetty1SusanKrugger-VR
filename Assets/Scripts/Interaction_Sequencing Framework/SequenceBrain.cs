@@ -102,6 +102,9 @@ public class SequenceBrain : MonoBehaviour
     /// Called by Timeline signal router at a gate moment.
     public void EnterInteraction()
     {
+        if (activeInteraction != null && !activeInteraction.UsesSequenceControl)
+            return;
+
         if (_isTransitioning)
             return;
 

@@ -39,6 +39,18 @@ public class AcousticWaveController : MonoBehaviour
 
     private Coroutine waveBurstCoroutine;
 
+    public bool HasActiveWaves
+    {
+        get
+        {
+            if (sourceTimeRemaining > 0f || waveBurstCoroutine != null)
+                return true;
+            for (int i = 0; i < MaxWaves; i++)
+                if (waveActive[i]) return true;
+            return false;
+        }
+    }
+
     // Shader property IDs
     private static readonly int[] WaveRadiusIDs =
     {
@@ -84,26 +96,7 @@ public class AcousticWaveController : MonoBehaviour
             return;
         }
 
-        // Initialize all waves as inactive
-        for (int i = 0; i < MaxWaves; i++)
-        {
-            waveRadii[i] = InactiveRadius;
-            waveActive[i] = false;
-
-            waveMaterial.SetFloat(
-                WaveRadiusIDs[i],
-                InactiveRadius
-            );
-        }
-
-        // Initialize source illumination
-        sourceIntensity = 0f;
-        sourceTimeRemaining = 0f;
-
-        waveMaterial.SetFloat(
-            SourceIntensityID,
-            0f
-        );
+        ResetWaves();
 
         waveMaterial.SetFloat(
             SourceRadiusID,
@@ -265,7 +258,25 @@ public class AcousticWaveController : MonoBehaviour
 
     private void OnDisable()
     {
+        ResetWaves();
+    }
+
+    /// Clears both scheduled emissions and shader state, including on re-entry.
+    public void ResetWaves()
+    {
         CancelPendingWaves();
+        nextWaveIndex = 0;
+        sourceIntensity = 0f;
+        sourceTimeRemaining = 0f;
+        for (int i = 0; i < MaxWaves; i++)
+        {
+            waveActive[i] = false;
+            waveRadii[i] = InactiveRadius;
+            if (waveMaterial != null)
+                waveMaterial.SetFloat(WaveRadiusIDs[i], InactiveRadius);
+        }
+        if (waveMaterial != null)
+            waveMaterial.SetFloat(SourceIntensityID, 0f);
     }
 
     private IEnumerator TriggerWavesCoroutine()

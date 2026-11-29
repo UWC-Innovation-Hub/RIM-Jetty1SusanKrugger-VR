@@ -10,6 +10,12 @@ public abstract class InteractionModuleBase : MonoBehaviour
     public bool IsActive { get; private set; }
     public bool IsComplete { get; private set; }
 
+    /// Whether SequenceBrain may pause the narrative to run this module.
+    public virtual bool UsesSequenceControl => true;
+
+    /// Modules controlled by an external activation window can bypass this timer.
+    protected virtual bool AllowInteractionTimeout => true;
+
     [Header("Module-local activation toggles")]
     [Tooltip("Enabled while this module is active; disabled when inactive.")]
     [SerializeField] private Behaviour[] enableWhenActive;
@@ -227,7 +233,7 @@ public abstract class InteractionModuleBase : MonoBehaviour
     {
         StopInteractionTimeout();
 
-        if (!enableInteractionTimeout)
+        if (!enableInteractionTimeout || !AllowInteractionTimeout)
         {
             return;
         }
