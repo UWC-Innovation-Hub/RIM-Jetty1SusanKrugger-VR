@@ -1182,6 +1182,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1486365922}
   - component: {fileID: 1486365921}
+  - component: {fileID: 1486365923}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -1269,6 +1270,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!114 &1486365923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1486365920}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!4 &1628084727 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6664324569119823379, guid: 11d863923b912ea47beb6e7f5131e436, type: 3}
@@ -1334,6 +1364,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3100fd547a8728e4aabb61537d75a75c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandIKDistance
+  enableWhenActive: []
+  disableWhenActive: []
+  activeWhenActive: []
+  inactiveWhenActive: []
+  forceInactiveOnAwake: 1
+  interactionTimelineDirector: {fileID: 0}
+  autoFindInteractionTimeline: 1
+  playInteractionTimelineOnActivate: 1
+  stopInteractionTimelineOnDeactivate: 1
+  rewindInteractionTimelineOnActivate: 1
+  tutorialVideoController: {fileID: 0}
+  tutorialClipIndex: -1
+  stopTutorialVideoOnDeactivate: 1
+  enableInteractionTimeout: 0
+  interactionTimeoutSeconds: 30
+  enableFog: 0
+  restoreFogOnDeactivate: 1
+  useTransitionFade: 0
+  fadeOutDuration: 0.35
+  fadeInDuration: 0.35
+  skipEnterFadeOut: 0
+  skipEnterFadeIn: 0
+  skipExitFadeIn: 0
   playerHand: {fileID: 1896325299}
   targetHand: {fileID: 2079437143}
   ikConstraint: {fileID: 1687279096}
@@ -1347,7 +1400,11 @@ MonoBehaviour:
   rotationWeightSpeed: 2
   handshakeTouchDistance: 0.1
   handshakeTime: 5
+  fadeOutSpeed: 2
   Shaken_Prisoner_hand: 0
+  onHandshakeComplete:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &1687279096
 MonoBehaviour:
   m_ObjectHideFlags: 0

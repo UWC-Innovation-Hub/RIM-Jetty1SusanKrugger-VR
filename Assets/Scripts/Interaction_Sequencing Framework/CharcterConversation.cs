@@ -26,6 +26,9 @@ public class CharacterConversation : InteractionModuleBase
     [Header("Animation")]
     [SerializeField] private Animator bodyAnimator;
     [SerializeField] private string talkingTrigger = "StartTalking";
+    [SerializeField] private string waitingTrigger = "WaitingForResponse";
+    [SerializeField] private string respondedTrigger = "PlayerResponded";
+    [SerializeField] private string noResponseTrigger = "NoResponse";
     [SerializeField] private string idleTrigger = "StopTalking";
 
     [Header("Facial Animation")]
@@ -151,13 +154,24 @@ public class CharacterConversation : InteractionModuleBase
 
     //ANIMATION HELPERS
 
-    private void SetTalking()
+    private void SetBodyTrigger(string trigger)
     {
-        if (bodyAnimator != null)
+        if (bodyAnimator == null || string.IsNullOrEmpty(trigger))
         {
-            bodyAnimator.SetTrigger(talkingTrigger);
+            return;
         }
 
+        bodyAnimator.ResetTrigger(talkingTrigger);
+        bodyAnimator.ResetTrigger(waitingTrigger);
+        bodyAnimator.ResetTrigger(respondedTrigger);
+        bodyAnimator.ResetTrigger(noResponseTrigger);
+        bodyAnimator.ResetTrigger(idleTrigger);
+
+        bodyAnimator.SetTrigger(trigger);
+    }
+
+    private void SetFaceTalking()
+    {
         if (facialAnimator != null)
         {
             facialAnimator.SetTrigger(faceTalkingTrigger);
@@ -166,15 +180,12 @@ public class CharacterConversation : InteractionModuleBase
 
     private void SetIdle()
     {
-        if (bodyAnimator != null)
-        {
-            bodyAnimator.SetTrigger(idleTrigger);
-        }
+        SetBodyTrigger(idleTrigger);
     }
 
     //DIALOGUE FLOW
 
-    private IEnumerator PlayClipAndWait(AudioClip clip)
+    private IEnumerator PlayClipAndWait(AudioClip clip, string startTrigger, string endTrigger)
     {
         if (audioSource == null || clip == null)
         {
@@ -183,14 +194,18 @@ public class CharacterConversation : InteractionModuleBase
 
         Debug.Log($"[CharacterConversation] '{characterName}' starting clip '{clip.name}' (length: {clip.length:0.00}s).");
 
-        SetTalking();
+        SetBodyTrigger(startTrigger);
+        SetFaceTalking();
 
         audioSource.clip = clip;
         audioSource.Play();
 
         yield return new WaitForSeconds(clip.length);
 
-        SetIdle();
+        audioSource.Stop();
+        audioSource.clip = null;
+
+        SetBodyTrigger(endTrigger);
     }
 
     private IEnumerator ResponseTimeoutRoutine(System.Action<int> onTimeout)
@@ -215,7 +230,7 @@ public class CharacterConversation : InteractionModuleBase
 
         if (dialogueData.openingClip != null && audioSource != null)
         {
-            yield return PlayClipAndWait(dialogueData.openingClip);
+            yield return PlayClipAndWait(dialogueData.openingClip, talkingTrigger, null);
         }
         else
         {
@@ -238,15 +253,18 @@ public class CharacterConversation : InteractionModuleBase
         }
 
         int selectedIndex = -1;
+        bool timedOut = false;
 
         void OnChoice(int index) => selectedIndex = index;
         dialogueUI.OnChoiceSelected += OnChoice;
         dialogueUI.Show(dialogueData.choices);
 
+        SetBodyTrigger(waitingTrigger);
+
         Coroutine timeoutRoutine = null;
         if (responseTimeout > 0f)
         {
-            timeoutRoutine = StartCoroutine(ResponseTimeoutRoutine(i => selectedIndex = i));
+            timeoutRoutine = StartCoroutine(ResponseTimeoutRoutine(i => { timedOut = true; selectedIndex = i; }));
         }
 
 
@@ -261,10 +279,15 @@ public class CharacterConversation : InteractionModuleBase
         dialogueUI.Hide();
 
         DialogueChoice chosen = dialogueData.choices[selectedIndex];
+        string replyTrigger = timedOut ? noResponseTrigger : respondedTrigger;
 
         if (chosen.replyClip != null && audioSource != null)
         {
-            yield return PlayClipAndWait(chosen.replyClip);
+            yield return PlayClipAndWait(chosen.replyClip, replyTrigger, idleTrigger);
+        }
+        else
+        {
+            SetIdle();
         }
 
         _dialogueRoutine = null;
