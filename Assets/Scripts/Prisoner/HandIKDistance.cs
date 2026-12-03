@@ -1,182 +1,126 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
+using UnityEngine.Events;
 
-public class HandIKDistance : MonoBehaviour
+public class HandIKDistance : InteractionModuleBase
 {
     [Header("References")]
-    public Transform playerHand;
-    public Transform targetHand;
-    public TwoBoneIKConstraint ikConstraint;
+    [SerializeField] public Transform playerHand;
+    [SerializeField] public Transform targetHand;
+    [SerializeField] public TwoBoneIKConstraint ikConstraint;
 
     [Header("Position Weight")]
-    public Transform positionCenter;
-    public float positionMinDistance = 0.2f;
-    public float positionMaxDistance = 0.5f;
-    public float positionWeightSpeed = 2f;
+    [SerializeField] public Transform positionCenter;
+    [SerializeField] public float positionMinDistance = 0.2f;
+    [SerializeField] public float positionMaxDistance = 0.5f;
+    [SerializeField] public float positionWeightSpeed = 2f;
 
     [Header("Rotation Weight")]
-    public Transform rotationCenter;
-    public float rotationMinDistance = 0.2f;
-    public float rotationMaxDistance = 0.5f;
-    public float rotationWeightSpeed = 2f;
+    [SerializeField] public Transform rotationCenter;
+    [SerializeField] public float rotationMinDistance = 0.2f;
+    [SerializeField] public float rotationMaxDistance = 0.5f;
+    [SerializeField] public float rotationWeightSpeed = 2f;
 
     [Header("Handshake")]
-    public float handshakeTouchDistance = 0.1f;
-    public float handshakeTime = 2f;
+    [SerializeField] public float handshakeTouchDistance = 0.1f;
+    [SerializeField] public float handshakeTime = 2f;
+    [SerializeField] private float fadeOutSpeed = 2f;
+
 
     [Header("Result")]
     public bool Shaken_Prisoner_hand = false;
+    [SerializeField] private UnityEvent onHandshakeComplete;
 
-    private float handshakeTimer;
-    private bool handshakeStarted = false;
-    private bool handshakeFinished = false;
+    private Coroutine _routine;
 
-    void Start()
+    //private float handshakeTimer;
+    //private bool handshakeStarted = false;
+    //private bool handshakeFinished = false;
+
+    public override void Activate()
     {
-        handshakeStarted = false;
-        handshakeFinished = false;
+        base.Activate();
+
         Shaken_Prisoner_hand = false;
 
-        // Start IK at zero
-        ikConstraint.data.targetPositionWeight = 0f;
-        ikConstraint.data.targetRotationWeight = 0f;
-    }
-
-    void Update()
-    {
-        // Handshake finished
-        if (handshakeFinished)
+        if (!HasRequiredReferences())
         {
-            FadeOutIK();
+            Complete();
             return;
         }
 
-        // Handshake currently happening
-        if (handshakeStarted)
+        SetWeights(0f, 0f);
+        _routine = StartCoroutine(HandshakeRoutine());
+    }
+
+    public override void Deactivate()
+    {
+        if (_routine != null)
         {
-            UpdateHandshake();
-            return;
+            StopCoroutine(_routine);
+            _routine = null;
         }
 
-        // Normal distance-based IK
-        UpdateDistanceIK();
-
-        // Check for handshake
-        CheckHandshakeTouch();
-
-        // Debug distance
-        float distance = Vector3.Distance(
-            playerHand.position,
-            targetHand.position
-        );
-
-        Debug.Log("Distance IK: " + distance);
-    }
-
-    void UpdateDistanceIK()
-    {
-        // POSITION
-        float positionDistance = Vector3.Distance(
-            playerHand.position,
-            positionCenter.position
-        );
-
-        float targetPositionWeight = Mathf.InverseLerp(
-            positionMaxDistance,
-            positionMinDistance,
-            positionDistance
-        );
-
-        ikConstraint.data.targetPositionWeight = Mathf.MoveTowards(
-            ikConstraint.data.targetPositionWeight,
-            targetPositionWeight,
-            positionWeightSpeed * Time.deltaTime
-        );
-
-
-        // ROTATION
-        float rotationDistance = Vector3.Distance(
-            playerHand.position,
-            rotationCenter.position
-        );
-
-        float targetRotationWeight = Mathf.InverseLerp(
-            rotationMaxDistance,
-            rotationMinDistance,
-            rotationDistance
-        );
-
-        ikConstraint.data.targetRotationWeight = Mathf.MoveTowards(
-            ikConstraint.data.targetRotationWeight,
-            targetRotationWeight,
-            rotationWeightSpeed * Time.deltaTime
-        );
-    }
-
-    void CheckHandshakeTouch()
-    {
-        // Distance between the actual player hand
-        // and the assigned target hand
-        float distance = Vector3.Distance(
-            playerHand.position,
-            targetHand.position
-        );
-
-        Debug.Log("Distance IK: " + distance);
-
-        if (distance <= handshakeTouchDistance)
+        if (ikConstraint != null)
         {
-            StartHandshake();
+            SetWeights(0f, 0f);
         }
+
+        base.Deactivate();
     }
 
-    void StartHandshake()
+    private IEnumerator HandshakeRoutine()
     {
-        handshakeStarted = true;
-        handshakeTimer = handshakeTime;
-
-        // Snap IK fully on
-        ikConstraint.data.targetPositionWeight = 1f;
-        ikConstraint.data.targetRotationWeight = 1f;
-    }
-
-    void UpdateHandshake()
-    {
-        // Ignore distance completely during handshake
-        ikConstraint.data.targetPositionWeight = 1f;
-        ikConstraint.data.targetRotationWeight = 1f;
-
-        handshakeTimer -= Time.deltaTime;
-
-        if (handshakeTimer <= 0f)
+        while (IsActive && Vector3.Distance(playerHand.position, targetHand.position) > handshakeTouchDistance)
         {
-            handshakeFinished = true;
+            UpdateDistanceIK();
+            yield return null;
         }
+
+        if (!IsActive)
+        {
+            yield break;
+        }
+
+        SetWeights(1f, 1f);
+        yield return new WaitForSeconds(handshakeTime);
+
+        while (IsActive && (ikConstraint.data.targetPositionWeight > 0f || ikConstraint.data.targetRotationWeight > 0f))
+        {
+            float step = fadeOutSpeed * Time.deltaTime;
+            SetWeights(Mathf.MoveTowards(ikConstraint.data.targetPositionWeight, 0f, step), Mathf.MoveTowards(ikConstraint.data.targetRotationWeight, 0f, step));
+            yield return null;
+        }
+
+        _routine = null;
+
+        if (!IsActive)
+        {
+            yield break;
+        }
+
+        Shaken_Prisoner_hand = true;
+        onHandshakeComplete?.Invoke();
+        Complete();
     }
 
-    void FadeOutIK()
+    private void UpdateDistanceIK()
     {
-        // Fade both weights to zero using Position Weight Speed
-        ikConstraint.data.targetPositionWeight = Mathf.MoveTowards(
-            ikConstraint.data.targetPositionWeight,
-            0f,
-            positionWeightSpeed * Time.deltaTime
-        );
+        float posTarget = Mathf.InverseLerp(positionMaxDistance, positionMinDistance, Vector3.Distance(playerHand.position, positionCenter.position));
+        float rotTarget = Mathf.InverseLerp(rotationMaxDistance, rotationMinDistance, Vector3.Distance(playerHand.position, rotationCenter.position));
 
-        ikConstraint.data.targetRotationWeight = Mathf.MoveTowards(
-            ikConstraint.data.targetRotationWeight,
-            0f,
-            positionWeightSpeed * Time.deltaTime
-        );
+        SetWeights(Mathf.MoveTowards(ikConstraint.data.targetPositionWeight, posTarget, positionWeightSpeed * Time.deltaTime), Mathf.MoveTowards(ikConstraint.data.targetRotationWeight, rotTarget, rotationWeightSpeed * Time.deltaTime));
+    }
 
-        // Once fully faded out
-        if (ikConstraint.data.targetPositionWeight <= 0f &&
-            ikConstraint.data.targetRotationWeight <= 0f)
-        {
-            ikConstraint.data.targetPositionWeight = 0f;
-            ikConstraint.data.targetRotationWeight = 0f;
+    private void SetWeights(float pos, float rot)
+    {
+        ikConstraint.data.targetPositionWeight = pos;
+        ikConstraint.data.targetPositionWeight = rot;
+    }
 
-            Shaken_Prisoner_hand = true;
-        }
+    private bool HasRequiredReferences()
+    {
+        return playerHand != null && targetHand != null && ikConstraint != null && positionCenter != null && rotationCenter != null;
     }
 }
