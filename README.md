@@ -33,23 +33,25 @@ Through VR, visitors can walk through historically significant locations on Robb
 ├── Assets/
     ├── Animations/
         ├── C1/
+            ├── J1/
             ├── Mixamo edits/
         ├── C4/
             ├── Controllers/
             ├── Sitting Animations/
         ├── C6/
-        ├── J1/
-        ├── Mixamo_tests/
-            ├── Face animation tests/
-        ├── MoCap/
+        ├── Rokoko_Animations/
             ├── C1/
-        ├── Rokoko Tests/
-            ├── C1/
-            ├── C2/
-            ├── Drift/
-            ├── New/
-            ├── Rig Tests/
-            ├── old/
+            ├── CP1/
+            ├── CP2/
+            ├── CP3/
+            ├── CP4/
+            ├── CP5/
+            ├── CP6/
+            ├── CP7/
+        ├── TESTS/
+            ├── Mixamo_tests/
+            ├── Rokoko Tests/
+        ├── Unsorted/
     ├── Audio/
         ├── C1/
             ├── Master/
@@ -62,15 +64,14 @@ Through VR, visitors can walk through historically significant locations on Robb
             ├── Master/
             ├── SFX/
             ├── VO/
-        ├── C3/
         ├── C4/
             ├── Master/
+            ├── VO/
             ├── testing/
-        ├── C5/
         ├── C6/
             ├── Master/
             ├── SFX/
-            ├── Voices/
+            ├── VO/
         ├── Talk_Room_Sources/
             ├── Cuts/
             ├── peaks/
@@ -158,6 +159,7 @@ Through VR, visitors can walk through historically significant locations on Robb
             ├── prison-bed/
         ├── C4_J6_Black_Visitors_Room/
             ├── Black_Visitors_Room_Textures/
+            ├── Flatcap_Textures/
             ├── Handbag_Textures/
             ├── folded-wrinkled-paper/
         ├── C6_SK1_The_Hold/
@@ -201,7 +203,6 @@ Through VR, visitors can walk through historically significant locations on Robb
         ├── Script Prefabs/
         ├── UI/
         ├── Walking man/
-    ├── Prisoner Shaders/
     ├── Prisoners/
         ├── Prisoner_Prefabs/
             ├── Chained_Prisoner_Prefabs/
@@ -251,6 +252,7 @@ Through VR, visitors can walk through historically significant locations on Robb
             ├── J1_Testing_lightbake_JS/
             ├── Registration office setup/
             ├── prefabs/
+        ├── PRODUCTION_SCENES/
         ├── SampleScene/
         ├── TestScenes/
             ├── BlackWaitingRoomTest/
@@ -285,6 +287,7 @@ Through VR, visitors can walk through historically significant locations on Robb
         ├── Build Profiles/
         ├── Project Configuration/
     ├── Shaders/
+        ├── Prisoner Shaders/
     ├── Starter Assets/
         ├── Editor/
         ├── Runtime/
@@ -405,7 +408,7 @@ Through VR, visitors can walk through historically significant locations on Robb
 <!-- AUTO-SCRIPTS-START -->
 | Script | Path |
 |---|---|
-| `RokokoShoulderCorrection.cs` | `Assets/Animations/Rokoko Tests/New/RokokoShoulderCorrection.cs` |
+| `RokokoShoulderCorrection.cs` | `Assets/Animations/TESTS/Rokoko Tests/New/RokokoShoulderCorrection.cs` |
 | `AutoRotate.cs` | `Assets/MagicaCloth2/Example (Can be deleted)/Common/Scripts/AutoRotate.cs` |
 | `CameraOrbit.cs` | `Assets/MagicaCloth2/Example (Can be deleted)/Common/Scripts/CameraOrbit.cs` |
 | `CreateSingleton.cs` | `Assets/MagicaCloth2/Example (Can be deleted)/Common/Scripts/CreateSingleton.cs` |
@@ -675,6 +678,7 @@ Through VR, visitors can walk through historically significant locations on Robb
 | `IGazeTarget.cs` | `Assets/Scripts/GazeInteraction/IGazeTarget.cs` |
 | `ArtifactHighlightTrigger.cs` | `Assets/Scripts/Interaction_Sequencing Framework/ArtifactHighlightTrigger.cs` |
 | `ArtifactInteractionModule.cs` | `Assets/Scripts/Interaction_Sequencing Framework/ArtifactInteractionModule.cs` |
+| `AudioReactiveInteractionModule.cs` | `Assets/Scripts/Interaction_Sequencing Framework/AudioReactiveInteractionModule.cs` |
 | `BreathingInteractionModule.cs` | `Assets/Scripts/Interaction_Sequencing Framework/BreathingInteractionModule.cs` |
 | `CellHoldSelector.cs` | `Assets/Scripts/Interaction_Sequencing Framework/CellHoldSelector.cs` |
 | `CharacterFader.cs` | `Assets/Scripts/Interaction_Sequencing Framework/CharacterFader.cs` |
