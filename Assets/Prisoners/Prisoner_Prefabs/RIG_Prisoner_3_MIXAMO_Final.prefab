@@ -531,7 +531,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -2316586686640757316, guid: 3ec8510fe6c828f4fbb227a745a9b15b, type: 3}
+  - {fileID: 2100000, guid: d4999ecaa3eeffa43919996351586e9c, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2021,7 +2021,7 @@ GameObject:
   - component: {fileID: 6343894243529853162}
   - component: {fileID: 5688703983024392267}
   m_Layer: 0
-  m_Name: HG_TeethLower.001
+  m_Name: mixamorig:HeadFace
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2036,11 +2036,11 @@ Transform:
   m_GameObject: {fileID: 6262982427729498864}
   serializedVersion: 2
   m_LocalRotation: {x: -6.123234e-17, y: 1, z: 6.123234e-17, w: -3.7493994e-33}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8747425347869919504}
+  m_Father: {fileID: 3869253506392005715}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!137 &5688703983024392267
 SkinnedMeshRenderer:
@@ -2067,7 +2067,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2603316195016666355, guid: 3ec8510fe6c828f4fbb227a745a9b15b, type: 3}
+  - {fileID: 2100000, guid: 441d53760b4be0041b6899ffea16c130, type: 2}
   - {fileID: 2100000, guid: 5e6ce0e7d30fe20498ffbbfc45ae6539, type: 2}
   - {fileID: 2100000, guid: 0a0dccf4d36d7dc47b4ea2aa2daa931b, type: 2}
   m_StaticBatchInfo:
@@ -2553,6 +2553,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 189502679768148994}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7363160315900621956
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3869253506392005715}
+  m_Layer: 0
+  m_Name: mixamorig:Reference
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3869253506392005715
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7363160315900621956}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6343894243529853162}
+  m_Father: {fileID: 8747425347869919504}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7408052763466072226
 GameObject:
   m_ObjectHideFlags: 0
@@ -2769,7 +2801,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -4416645429081009470, guid: 3ec8510fe6c828f4fbb227a745a9b15b, type: 3}
+  - {fileID: 2100000, guid: 441d53760b4be0041b6899ffea16c130, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2966,10 +2998,10 @@ Transform:
   - {fileID: 2426413445822453045}
   - {fileID: 3872016605724310305}
   - {fileID: 1760722251700454648}
-  - {fileID: 6343894243529853162}
   - {fileID: 2787852150745131947}
   - {fileID: 152245617592016846}
   - {fileID: 5260452988480787984}
+  - {fileID: 3869253506392005715}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8276366201914366682
