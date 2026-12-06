@@ -30,6 +30,8 @@ public class AudioReactiveInteractionModule : InteractionModuleBase
         public AcousticAudioTrigger audioTrigger;
         [Tooltip("Optional wave origin. When unassigned, waves originate at this AudioSource's transform.")]
         public Transform waveOrigin;
+        [Tooltip("Optional legacy Animation to synchronize with this sound (for example, the flight on the AudioSource parent). The module disables automatic playback, restarts its default clip from zero with the sound, and stops it when the sound ends. Leave empty to keep existing animation behaviour.")]
+        public Animation playbackAnimation;
         [Tooltip("Use AudioSource Setting respects its Loop checkbox. Play Once plays the clip to its end. Loop For Duration explicitly loops it.")]
         public PlaybackMode playbackMode = PlaybackMode.UseAudioSourceSetting;
         [Tooltip("Maximum playback time when looping, including when the AudioSource's Loop checkbox is used. Ignored for non-looping clips.")]
@@ -81,6 +83,7 @@ public class AudioReactiveInteractionModule : InteractionModuleBase
     private bool _ownsRendering;
     private AudioStep[] _activeSteps;
     private AudioSource _playingSource;
+    private Animation _playingAnimation;
     private bool _restoreSourceLoop;
     private bool _originalSourceLoop;
     private bool _sequenceControlledActivation;
@@ -183,6 +186,7 @@ public class AudioReactiveInteractionModule : InteractionModuleBase
             step.audioTrigger.waveController = waveController;
             step.audioTrigger.audioReactive = true;
             step.audioTrigger.enabled = true;
+            StartStepAnimation(step.playbackAnimation);
             _playingSource.Play();
             playedSource = true;
 
@@ -332,6 +336,12 @@ public class AudioReactiveInteractionModule : InteractionModuleBase
 
     private void StopSound()
     {
+        if (_playingAnimation != null)
+        {
+            _playingAnimation.Stop();
+            _playingAnimation.enabled = false;
+            _playingAnimation = null;
+        }
         if (_activeSteps != null)
         {
             foreach (AudioStep step in _activeSteps)
@@ -351,6 +361,14 @@ public class AudioReactiveInteractionModule : InteractionModuleBase
         foreach (AudioStep step in steps)
         {
             if (step == null) continue;
+            if (step.playbackAnimation != null)
+            {
+                // Prepare before revealRoot is enabled, so later entries cannot fly
+                // away while waiting for earlier sounds and their intervals.
+                step.playbackAnimation.playAutomatically = false;
+                step.playbackAnimation.Stop();
+                step.playbackAnimation.enabled = false;
+            }
             if (step.audioSource != null)
             {
                 step.audioSource.playOnAwake = false;
@@ -363,6 +381,30 @@ public class AudioReactiveInteractionModule : InteractionModuleBase
                 step.audioTrigger.waveController = waveController;
             }
         }
+    }
+
+    private void StartStepAnimation(Animation animation)
+    {
+        if (animation == null) return;
+        if (animation.clip == null || !animation.gameObject.activeInHierarchy)
+        {
+            Debug.LogWarning($"{name}: The step animation has no default clip or is inactive; audio will still play.", this);
+            return;
+        }
+
+        animation.enabled = true;
+        animation.Stop();
+        if (!animation.Play(animation.clip.name))
+        {
+            animation.enabled = false;
+            Debug.LogWarning($"{name}: Could not play the step animation's default clip; audio will still play.", this);
+            return;
+        }
+
+        animation[animation.clip.name].time = 0f;
+        // Apply the first pose immediately, before audio emits waves at this origin.
+        animation.Sample();
+        _playingAnimation = animation;
     }
 
     private bool CanPlay(AudioStep step)
