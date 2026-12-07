@@ -216,9 +216,11 @@ public class CellHoldSelector : MonoBehaviour
 
         ShowIndicator(1f, selectedFillColor);
         ApplyCellMaterial(selectedEmissionStrength, selectedEmissionColor);
-        prisonerSortModule?.SendBatchToCell();
         HideIndicator();
         SetWrapperEnabled(false);
+        // Completion can synchronously deactivate the module and resume Timeline.
+        // Finish local feedback cleanup before notifying it.
+        prisonerSortModule?.SelectCell();
     }
 
     private void SetWrapperEnabled(bool enabled)

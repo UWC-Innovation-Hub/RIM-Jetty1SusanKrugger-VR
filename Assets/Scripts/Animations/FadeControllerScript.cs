@@ -10,9 +10,12 @@ public class FadeController : MonoBehaviour
     public bool ShouldFadeOnStart;
 
     private Material _mat;
+    private MaterialPropertyBlock _rendererProperties;
+    private MaterialPropertyBlock _materialProperties;
+    private int _colorPropertyId;
     private int _fadeRequestId;
 
-    public float CurrentAlpha => _mat != null ? _mat.color.a : 1f;
+    public float CurrentAlpha => _mat != null ? GetVisibleColor().a : 1f;
 
     private void Awake()
     {
@@ -27,6 +30,9 @@ public class FadeController : MonoBehaviour
         }
 
         _mat = fadeRenderer.material;
+        _colorPropertyId = Shader.PropertyToID(_mat.HasProperty("_BaseColor") ? "_BaseColor" : "_Color");
+        _rendererProperties = new MaterialPropertyBlock();
+        _materialProperties = new MaterialPropertyBlock();
         SetAlpha(1f);
     }
 
@@ -79,7 +85,7 @@ public class FadeController : MonoBehaviour
         if (duration < 0f)
             duration = defaultFadeDuration;
 
-        float start = _mat.color.a;
+        float start = CurrentAlpha;
 
         if (logFadeTransitions)
             Debug.Log($"{name}: Fade alpha {start:0.###} -> {target:0.###} over {Mathf.Max(0f, duration):0.###}s.", this);
@@ -114,8 +120,39 @@ public class FadeController : MonoBehaviour
 
     private void SetAlpha(float alpha)
     {
-        Color c = _mat.color;
+        Color c = GetVisibleColor();
         c.a = alpha;
-        _mat.color = c;
+        _mat.SetColor(_colorPropertyId, c);
+
+        // Timeline animates renderer material properties through a property block.
+        // Updating only the material leaves that visible override unchanged. Keep
+        // other overrides intact and let Timeline write this same property on resume.
+        if (_rendererProperties.HasColor(_colorPropertyId))
+        {
+            _rendererProperties.SetColor(_colorPropertyId, c);
+            fadeRenderer.SetPropertyBlock(_rendererProperties);
+        }
+
+        if (_materialProperties.HasColor(_colorPropertyId))
+        {
+            _materialProperties.SetColor(_colorPropertyId, c);
+            fadeRenderer.SetPropertyBlock(_materialProperties, 0);
+        }
+    }
+
+    private Color GetVisibleColor()
+    {
+        fadeRenderer.GetPropertyBlock(_rendererProperties);
+        fadeRenderer.GetPropertyBlock(_materialProperties, 0);
+
+        // A per-material block takes precedence over a renderer-wide block.
+        if (!_materialProperties.isEmpty)
+            return _materialProperties.HasColor(_colorPropertyId)
+                ? _materialProperties.GetColor(_colorPropertyId)
+                : _mat.GetColor(_colorPropertyId);
+
+        return _rendererProperties.HasColor(_colorPropertyId)
+            ? _rendererProperties.GetColor(_colorPropertyId)
+            : _mat.GetColor(_colorPropertyId);
     }
 }
