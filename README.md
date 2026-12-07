@@ -353,6 +353,9 @@ Through VR, visitors can walk through historically significant locations on Robb
             ├── Warder_5_Uniform/
             ├── Warder_Hat_v002_Textures/
         ├── Warder_5_rigs/
+            ├── W2_Mats/
+            ├── W3_Mats/
+            ├── W5_Mats/
         ├── Warder_Prefabs/
     ├── XR/
         ├── Loaders/
