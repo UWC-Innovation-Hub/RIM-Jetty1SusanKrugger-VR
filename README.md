@@ -280,6 +280,7 @@ Through VR, visitors can walk through historically significant locations on Robb
         ├── Manacles/
             ├── Editor/
         ├── Mirror/
+        ├── Performance/
         ├── Prisoner/
         ├── Timeline/
         ├── UI/
@@ -352,6 +353,9 @@ Through VR, visitors can walk through historically significant locations on Robb
             ├── Warder_5_Uniform/
             ├── Warder_Hat_v002_Textures/
         ├── Warder_5_rigs/
+            ├── W2_Mats/
+            ├── W3_Mats/
+            ├── W5_Mats/
         ├── Warder_Prefabs/
     ├── XR/
         ├── Loaders/
@@ -738,6 +742,7 @@ Through VR, visitors can walk through historically significant locations on Robb
 | `Mirror movement.cs` | `Assets/Scripts/Mirror/Mirror movement.cs` |
 | `MirrorFollow.cs` | `Assets/Scripts/Mirror/MirrorFollow.cs` |
 | `mirror_movement.cs` | `Assets/Scripts/Mirror/mirror_movement.cs` |
+| `QuestFoveation.cs` | `Assets/Scripts/Performance/QuestFoveation.cs` |
 | `HandIKDistance.cs` | `Assets/Scripts/Prisoner/HandIKDistance.cs` |
 | `PrisonerActorController.cs` | `Assets/Scripts/Prisoner/PrisonerActorController.cs` |
 | `Walk_Cycle_modifier.cs` | `Assets/Scripts/Prisoner/Walk_Cycle_modifier.cs` |
