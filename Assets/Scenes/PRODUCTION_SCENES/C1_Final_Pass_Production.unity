@@ -6212,6 +6212,10 @@ PrefabInstance:
       propertyPath: _centerEyeCamera
       value: 
       objectReference: {fileID: 1294405899}
+    - target: {fileID: 1832475296684850209, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2375182262618285645, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
       propertyPath: m_Enabled
       value: 1
@@ -6770,7 +6774,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9022167624644739868, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13113,6 +13117,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 635f432b0b5a8c44992364202b2f5d5b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &510795798 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1832475296684850209, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+  m_PrefabInstance: {fileID: 158551546}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 635f432b0b5a8c44992364202b2f5d5b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &514264206
 GameObject:
   m_ObjectHideFlags: 0
@@ -34448,6 +34463,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   enableWhenActive:
   - {fileID: 510795797}
+  - {fileID: 510795798}
   - {fileID: 880684047}
   disableWhenActive: []
   activeWhenActive: []
@@ -45458,15 +45474,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   prisonerSortModule: {fileID: 1283325262}
   cellInteractable: {fileID: 880684043}
+  cellDistanceInteractable: {fileID: 880684047}
   cellRouteObject: {fileID: 880684040}
   cellRouteMaterial: {fileID: 2100000, guid: 633a9bf87015af14a85029f1729fe78d, type: 2}
   holdDuration: 4
   progressSprite: {fileID: 21300000, guid: 2f8349570a152884fb6cf7ebdc8c18b3, type: 3}
   indicatorSize: {x: 100, y: 100}
   indicatorScale: {x: 0.0004, y: 0.0004, z: 0.0004}
-  leftHandAnchorOverride: {fileID: 0}
+  leftHandAnchorOverride: {fileID: 989011123}
   leftHandLocalOffset: {x: 0, y: 0.08, z: 0.02}
   leftHandLocalEulerAngles: {x: -60, y: 180, z: 0}
+  rightHandAnchorOverride: {fileID: 636259477}
+  rightHandLocalOffset: {x: 0, y: 0.08, z: 0.02}
+  rightHandLocalEulerAngles: {x: -60, y: 180, z: 0}
   backgroundColor: {r: 0.8962264, g: 0.8962264, b: 0.8962264, a: 0.2}
   fillColor: {r: 1, g: 0.925, b: 0.6, a: 1}
   selectedFillColor: {r: 1, g: 0.45, b: 0.35, a: 1}

@@ -1,8 +1,7 @@
-using System;
-using System.Reflection;
 using Oculus.Interaction;
+using Oculus.Interaction.HandGrab;
+using Oculus.Interaction.Input;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
@@ -11,6 +10,7 @@ public class CellHoldSelector : MonoBehaviour
     [Header("Dependencies")]
     [SerializeField] private PrisonerSortModule prisonerSortModule;
     [SerializeField] private InteractableUnityEventWrapper cellInteractable;
+    [SerializeField] private DistanceHandGrabInteractable cellDistanceInteractable;
     [SerializeField] private GameObject cellRouteObject;
     [SerializeField] private Material cellRouteMaterial;
 
@@ -25,6 +25,9 @@ public class CellHoldSelector : MonoBehaviour
     [SerializeField] private Transform leftHandAnchorOverride;
     [SerializeField] private Vector3 leftHandLocalOffset = new Vector3(0f, 0.08f, 0.02f);
     [SerializeField] private Vector3 leftHandLocalEulerAngles = new Vector3(-60f, 180f, 0f);
+    [SerializeField] private Transform rightHandAnchorOverride;
+    [SerializeField] private Vector3 rightHandLocalOffset = new Vector3(0f, 0.08f, 0.02f);
+    [SerializeField] private Vector3 rightHandLocalEulerAngles = new Vector3(-60f, 180f, 0f);
     [SerializeField] private Color backgroundColor = new Color(0.8962264f, 0.8962264f, 0.8962264f, 0.2f);
     [SerializeField] private Color fillColor = new Color(1f, 0.925f, 0.6f, 1f);
     [SerializeField] private Color selectedFillColor = new Color(1f, 0.45f, 0.35f, 1f);
@@ -37,17 +40,19 @@ public class CellHoldSelector : MonoBehaviour
     [SerializeField] private Color selectedEmissionColor = new Color(0.3537736f, 0.49710897f, 1f, 1f);
     [SerializeField] private float selectedEmissionStrength = 0f;
 
-    private UnityAction _hoverListener;
-    private UnityAction _unhoverListener;
-    private bool _listenersBound;
-    private bool _interactionEnabled = true;
+    private sealed class HandProgress
+    {
+        public float Elapsed;
+        public Transform Anchor;
+        public RectTransform IndicatorRoot;
+        public CanvasGroup CanvasGroup;
+        public Image FillArc;
+    }
+
+    private readonly HandProgress _left = new HandProgress();
+    private readonly HandProgress _right = new HandProgress();
+    private bool _interactionEnabled;
     private bool _selectionLocked;
-    private bool _isHolding;
-    private float _holdElapsed;
-    private Transform _leftHandAnchor;
-    private RectTransform _indicatorRoot;
-    private CanvasGroup _indicatorCanvasGroup;
-    private Image _fillArc;
 
     public bool IsSelectionCommitted => _selectionLocked;
 
@@ -64,32 +69,87 @@ public class CellHoldSelector : MonoBehaviour
     private void OnEnable()
     {
         Initialize();
-        BindEvents();
     }
 
     private void OnDisable()
     {
-        UnbindEvents();
-        HideIndicator();
+        ResetHolds();
     }
 
     private void OnDestroy()
     {
-        UnbindEvents();
+        ResetHolds();
     }
 
-    private void Update()
+    private void LateUpdate()
     {
-        if (!_interactionEnabled || _selectionLocked || !_isHolding)
+        if (!_interactionEnabled || _selectionLocked)
             return;
 
-        _holdElapsed += Time.deltaTime;
-        float normalized = Mathf.Clamp01(_holdElapsed / holdDuration);
-        ShowIndicator(normalized, fillColor);
-        ApplyCellMaterial(hoverEmissionStrength, idleEmissionColor);
+        bool leftHovering = false;
+        bool rightHovering = false;
+        if (cellDistanceInteractable != null && cellDistanceInteractable.isActiveAndEnabled &&
+            cellInteractable != null && cellInteractable.isActiveAndEnabled)
+        {
+            // The wrapper's aggregate hover events do not identify the hand, and do
+            // not fire again when a second hand joins an already-hovered target.
+            foreach (IInteractorView view in cellDistanceInteractable.InteractorViews)
+            {
+                if (!(view is DistanceHandGrabInteractor interactor) || !interactor.isActiveAndEnabled ||
+                    (interactor.State != InteractorState.Hover && interactor.State != InteractorState.Select))
+                    continue;
 
-        if (normalized >= 1f)
+                IHand hand = interactor.Hand;
+                if (hand == null || !hand.IsConnected || !hand.IsTrackedDataValid)
+                    continue;
+
+                if (hand.Handedness == Handedness.Left)
+                    leftHovering = true;
+                else if (hand.Handedness == Handedness.Right)
+                    rightHovering = true;
+            }
+        }
+
+        UpdateHolds(leftHovering, rightHovering, Time.deltaTime);
+    }
+
+    private void UpdateHolds(bool leftHovering, bool rightHovering, float deltaTime)
+    {
+        if (!_interactionEnabled || _selectionLocked)
+            return;
+
+        bool completed = AdvanceHold(_left, Handedness.Left, leftHovering, deltaTime);
+        completed |= AdvanceHold(_right, Handedness.Right, rightHovering, deltaTime);
+        if (completed)
+        {
             CommitSelection();
+            return;
+        }
+
+        ApplyCellMaterial(leftHovering || rightHovering ? hoverEmissionStrength : ResolveIdleEmissionStrength(), idleEmissionColor);
+    }
+
+    private bool AdvanceHold(HandProgress progress, Handedness handedness, bool hovering, float deltaTime)
+    {
+        if (!hovering)
+        {
+            progress.Elapsed = 0f;
+            HideIndicator(progress);
+            return false;
+        }
+
+        progress.Elapsed += Mathf.Max(0f, deltaTime);
+        float normalized = Mathf.Clamp01(progress.Elapsed / Mathf.Max(0.1f, holdDuration));
+        ShowIndicator(progress, handedness, normalized, normalized >= 1f ? selectedFillColor : fillColor);
+        return normalized >= 1f;
+    }
+
+    private void ResetHolds()
+    {
+        _left.Elapsed = 0f;
+        _right.Elapsed = 0f;
+        HideIndicator(_left);
+        HideIndicator(_right);
     }
 
     public void Bind(PrisonerSortModule module)
@@ -100,13 +160,10 @@ public class CellHoldSelector : MonoBehaviour
     public void ResetSelectionState()
     {
         ResolveDependencies();
-        EnsureHandIndicator();
         _interactionEnabled = true;
         _selectionLocked = false;
-        _isHolding = false;
-        _holdElapsed = 0f;
+        ResetHolds();
         ApplyCellMaterial(ResolveIdleEmissionStrength(), idleEmissionColor);
-        HideIndicator();
         SetWrapperEnabled(true);
     }
 
@@ -116,9 +173,7 @@ public class CellHoldSelector : MonoBehaviour
 
         if (!enabled)
         {
-            _isHolding = false;
-            _holdElapsed = 0f;
-            HideIndicator();
+            ResetHolds();
 
             if (!_selectionLocked)
                 ApplyCellMaterial(inactiveEmissionStrength, idleEmissionColor);
@@ -138,9 +193,10 @@ public class CellHoldSelector : MonoBehaviour
     private void Initialize()
     {
         ResolveDependencies();
-        EnsureHandIndicator();
+        EnsureHandIndicator(_left, Handedness.Left);
+        EnsureHandIndicator(_right, Handedness.Right);
         ApplyCellMaterial(ResolveIdleEmissionStrength(), idleEmissionColor);
-        HideIndicator();
+        ResetHolds();
     }
 
     private void ResolveDependencies()
@@ -156,67 +212,21 @@ public class CellHoldSelector : MonoBehaviour
 
         if (cellRouteObject == null && cellInteractable != null)
             cellRouteObject = cellInteractable.gameObject;
-    }
 
-    private void BindEvents()
-    {
-        if (cellInteractable == null || _listenersBound)
-            return;
-
-        _hoverListener = HandleHover;
-        _unhoverListener = HandleUnhover;
-
-        bool hoverBound = TrySetWrapperListener(cellInteractable, "WhenHover", _hoverListener, add: true);
-        bool unhoverBound = TrySetWrapperListener(cellInteractable, "WhenUnhover", _unhoverListener, add: true);
-        _listenersBound = hoverBound || unhoverBound;
-    }
-
-    private void UnbindEvents()
-    {
-        if (cellInteractable == null || !_listenersBound)
-            return;
-
-        if (_hoverListener != null)
-            TrySetWrapperListener(cellInteractable, "WhenHover", _hoverListener, add: false);
-
-        if (_unhoverListener != null)
-            TrySetWrapperListener(cellInteractable, "WhenUnhover", _unhoverListener, add: false);
-
-        _listenersBound = false;
-    }
-
-    private void HandleHover()
-    {
-        if (!_interactionEnabled || _selectionLocked)
-            return;
-
-        _isHolding = true;
-        _holdElapsed = 0f;
-        ShowIndicator(0f, fillColor);
-        ApplyCellMaterial(hoverEmissionStrength, idleEmissionColor);
-    }
-
-    private void HandleUnhover()
-    {
-        if (!_interactionEnabled || _selectionLocked)
-            return;
-
-        _isHolding = false;
-        _holdElapsed = 0f;
-        HideIndicator();
-        ApplyCellMaterial(ResolveIdleEmissionStrength(), idleEmissionColor);
+        if (cellDistanceInteractable == null && cellInteractable != null)
+            cellDistanceInteractable = cellInteractable.GetComponent<DistanceHandGrabInteractable>();
     }
 
     private void CommitSelection()
     {
+        if (!_interactionEnabled || _selectionLocked)
+            return;
+
         _selectionLocked = true;
         _interactionEnabled = false;
-        _isHolding = false;
-        _holdElapsed = holdDuration;
 
-        ShowIndicator(1f, selectedFillColor);
         ApplyCellMaterial(selectedEmissionStrength, selectedEmissionColor);
-        HideIndicator();
+        ResetHolds();
         SetWrapperEnabled(false);
         // Completion can synchronously deactivate the module and resume Timeline.
         // Finish local feedback cleanup before notifying it.
@@ -244,51 +254,52 @@ public class CellHoldSelector : MonoBehaviour
         return moduleActive ? idleEmissionStrength : inactiveEmissionStrength;
     }
 
-    private void EnsureHandIndicator()
+    private void EnsureHandIndicator(HandProgress progress, Handedness handedness)
     {
         if (progressSprite == null)
             return;
 
-        _leftHandAnchor = ResolveLeftHandAnchor();
-        if (_leftHandAnchor == null)
+        if (progress.Anchor == null)
+            progress.Anchor = ResolveHandAnchor(handedness);
+        if (progress.Anchor == null)
             return;
 
-        if (_indicatorRoot == null)
+        if (progress.IndicatorRoot == null)
         {
-            Transform existing = _leftHandAnchor.Find("LeftHandCellHoldIndicator");
+            string indicatorName = handedness == Handedness.Left ? "LeftHandCellHoldIndicator" : "RightHandCellHoldIndicator";
+            Transform existing = progress.Anchor.Find(indicatorName);
             if (existing == null)
-                existing = CreateIndicatorRoot(_leftHandAnchor, _leftHandAnchor.gameObject.layer).transform;
+                existing = CreateIndicatorRoot(progress.Anchor, progress.Anchor.gameObject.layer, indicatorName).transform;
 
-            _indicatorRoot = existing as RectTransform;
-            _indicatorCanvasGroup = existing.GetComponent<CanvasGroup>();
-            _fillArc = existing.Find("FillArc")?.GetComponent<Image>();
+            progress.IndicatorRoot = existing as RectTransform;
+            progress.CanvasGroup = existing.GetComponent<CanvasGroup>();
+            progress.FillArc = existing.Find("FillArc")?.GetComponent<Image>();
         }
 
-        if (_indicatorRoot.parent != _leftHandAnchor)
-            _indicatorRoot.SetParent(_leftHandAnchor, false);
+        if (progress.IndicatorRoot == null)
+            return;
 
-        _indicatorRoot.localPosition = leftHandLocalOffset;
-        _indicatorRoot.localRotation = Quaternion.Euler(leftHandLocalEulerAngles);
-        _indicatorRoot.localScale = indicatorScale;
+        if (progress.IndicatorRoot.parent != progress.Anchor)
+            progress.IndicatorRoot.SetParent(progress.Anchor, false);
 
-        if (_fillArc != null)
+        progress.IndicatorRoot.localPosition = handedness == Handedness.Left ? leftHandLocalOffset : rightHandLocalOffset;
+        progress.IndicatorRoot.localRotation = Quaternion.Euler(handedness == Handedness.Left ? leftHandLocalEulerAngles : rightHandLocalEulerAngles);
+        progress.IndicatorRoot.localScale = indicatorScale;
+
+        if (progress.FillArc != null)
         {
-            _fillArc.sprite = progressSprite;
-            _fillArc.color = fillColor;
-            _fillArc.type = Image.Type.Filled;
-            _fillArc.fillMethod = Image.FillMethod.Radial360;
-            _fillArc.fillOrigin = 0;
-            _fillArc.fillClockwise = true;
-            _fillArc.fillAmount = 0f;
-            _fillArc.raycastTarget = false;
+            progress.FillArc.sprite = progressSprite;
+            progress.FillArc.type = Image.Type.Filled;
+            progress.FillArc.fillMethod = Image.FillMethod.Radial360;
+            progress.FillArc.fillOrigin = 0;
+            progress.FillArc.fillClockwise = true;
+            progress.FillArc.raycastTarget = false;
         }
-
-        SetIndicatorVisible(false);
     }
 
-    private GameObject CreateIndicatorRoot(Transform parent, int layer)
+    private GameObject CreateIndicatorRoot(Transform parent, int layer, string indicatorName)
     {
-        GameObject indicatorRoot = new GameObject("LeftHandCellHoldIndicator", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
+        GameObject indicatorRoot = new GameObject(indicatorName, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
         indicatorRoot.layer = layer;
         indicatorRoot.transform.SetParent(parent, false);
 
@@ -338,16 +349,18 @@ public class CellHoldSelector : MonoBehaviour
         image.fillAmount = 0f;
     }
 
-    private Transform ResolveLeftHandAnchor()
+    private Transform ResolveHandAnchor(Handedness handedness)
     {
-        if (leftHandAnchorOverride != null)
-            return leftHandAnchorOverride;
+        Transform anchorOverride = handedness == Handedness.Left ? leftHandAnchorOverride : rightHandAnchorOverride;
+        if (anchorOverride != null)
+            return anchorOverride;
 
-        Transform anchor = FindTransformByName("LeftHandAnchor");
+        string side = handedness == Handedness.Left ? "Left" : "Right";
+        Transform anchor = FindTransformByName(side + "HandAnchor");
         if (anchor != null)
             return anchor;
 
-        return FindTransformByName("LeftControllerInHandAnchor");
+        return FindTransformByName(side + "ControllerInHandAnchor");
     }
 
     private Transform FindTransformByName(string targetName)
@@ -362,72 +375,36 @@ public class CellHoldSelector : MonoBehaviour
         return null;
     }
 
-    private void ShowIndicator(float fillAmount, Color fillArcColor)
+    private void ShowIndicator(HandProgress progress, Handedness handedness, float fillAmount, Color fillArcColor)
     {
-        EnsureHandIndicator();
+        EnsureHandIndicator(progress, handedness);
 
-        if (_fillArc == null)
+        if (progress.FillArc == null)
             return;
 
-        SetIndicatorVisible(true);
-        _fillArc.color = fillArcColor;
-        _fillArc.fillAmount = Mathf.Clamp01(fillAmount);
+        SetIndicatorVisible(progress, true);
+        progress.FillArc.color = fillArcColor;
+        progress.FillArc.fillAmount = Mathf.Clamp01(fillAmount);
     }
 
-    private void HideIndicator()
+    private void HideIndicator(HandProgress progress)
     {
-        if (_fillArc != null)
+        if (progress.FillArc != null)
         {
-            _fillArc.fillAmount = 0f;
-            _fillArc.color = fillColor;
+            progress.FillArc.fillAmount = 0f;
+            progress.FillArc.color = fillColor;
         }
 
-        SetIndicatorVisible(false);
+        SetIndicatorVisible(progress, false);
     }
 
-    private void SetIndicatorVisible(bool visible)
+    private void SetIndicatorVisible(HandProgress progress, bool visible)
     {
-        if (_indicatorCanvasGroup == null)
+        if (progress.CanvasGroup == null)
             return;
 
-        _indicatorCanvasGroup.alpha = visible ? 1f : 0f;
-        _indicatorCanvasGroup.interactable = false;
-        _indicatorCanvasGroup.blocksRaycasts = false;
-    }
-
-    private static bool TrySetWrapperListener(InteractableUnityEventWrapper wrapper, string eventName, UnityAction action, bool add)
-    {
-        if (wrapper == null || action == null)
-            return false;
-
-        UnityEvent unityEvent = ResolveWrapperEvent(wrapper, eventName);
-        if (unityEvent == null)
-            return false;
-
-        if (add)
-            unityEvent.AddListener(action);
-        else
-            unityEvent.RemoveListener(action);
-
-        return true;
-    }
-
-    private static UnityEvent ResolveWrapperEvent(InteractableUnityEventWrapper wrapper, string eventName)
-    {
-        Type wrapperType = wrapper.GetType();
-        PropertyInfo property = wrapperType.GetProperty(eventName, BindingFlags.Instance | BindingFlags.Public);
-        if (property?.GetValue(wrapper) is UnityEvent propertyEvent)
-            return propertyEvent;
-
-        FieldInfo directField = wrapperType.GetField(eventName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        if (directField?.GetValue(wrapper) is UnityEvent directEvent)
-            return directEvent;
-
-        string backingFieldName = $"_{char.ToLowerInvariant(eventName[0])}{eventName.Substring(1)}";
-        FieldInfo backingField = wrapperType.GetField(backingFieldName, BindingFlags.Instance | BindingFlags.NonPublic);
-        if (backingField?.GetValue(wrapper) is UnityEvent backingEvent)
-            return backingEvent;
-
-        return null;
+        progress.CanvasGroup.alpha = visible ? 1f : 0f;
+        progress.CanvasGroup.interactable = false;
+        progress.CanvasGroup.blocksRaycasts = false;
     }
 }
