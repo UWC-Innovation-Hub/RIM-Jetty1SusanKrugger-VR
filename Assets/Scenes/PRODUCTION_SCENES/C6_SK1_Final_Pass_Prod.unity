@@ -41797,6 +41797,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: EndScreen
       objectReference: {fileID: 0}
+    - target: {fileID: 5286232452902160079, guid: 2fffa876708a4d44ca0ff67a013a44e6, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3636755660276589823, guid: 2fffa876708a4d44ca0ff67a013a44e6, type: 3}
+      propertyPath: m_OverrideSorting
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3636755660276589823, guid: 2fffa876708a4d44ca0ff67a013a44e6, type: 3}
+      propertyPath: m_SortingOrder
+      value: 100
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -45708,6 +45720,7 @@ MonoBehaviour:
     m_Signals:
     - {fileID: 11400000, guid: 5227957d816644f2afce2c78e89c84f7, type: 2}
     - {fileID: 11400000, guid: 0cc952a484a7a4342ae5b95b51e48b8e, type: 2}
+    - {fileID: 11400000, guid: 507b56d064e6a834e9cbca0d8cf1c496, type: 2}
     m_Events:
     - m_PersistentCalls:
         m_Calls:
@@ -45734,7 +45747,21 @@ MonoBehaviour:
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
             m_IntArgument: 0
             m_FloatArgument: 5
-            m_StringArgument: 
+            m_StringArgument:
+            m_BoolArgument: 0
+          m_CallState: 2
+    - m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 6600000121}
+          m_TargetAssemblyTypeName: QuitApplication, Assembly-CSharp
+          m_MethodName: QuitApp
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument:
             m_BoolArgument: 0
           m_CallState: 2
 --- !u!114 &6600000205 stripped
