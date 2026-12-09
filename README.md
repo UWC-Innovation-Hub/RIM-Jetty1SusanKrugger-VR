@@ -746,6 +746,7 @@ Through VR, visitors can walk through historically significant locations on Robb
 | `HandIKDistance.cs` | `Assets/Scripts/Prisoner/HandIKDistance.cs` |
 | `PrisonerActorController.cs` | `Assets/Scripts/Prisoner/PrisonerActorController.cs` |
 | `Walk_Cycle_modifier.cs` | `Assets/Scripts/Prisoner/Walk_Cycle_modifier.cs` |
+| `QuitApplication.cs` | `Assets/Scripts/QuitApplication.cs` |
 | `TimelineBindingTransfer.cs` | `Assets/Scripts/Timeline/TimelineBindingTransfer.cs` |
 | `TimelineVideoPlaybackController.cs` | `Assets/Scripts/Timeline/TimelineVideoPlaybackController.cs` |
 | `Billboard.cs` | `Assets/Scripts/UI/Billboard.cs` |
